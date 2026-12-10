@@ -12,8 +12,105 @@
       id="pinball-canvas"
       width="1280"
       height="800"
-      aria-label="Solstice Foundry Clockwork Solar Observatory Pinball"
+      aria-label="Solstice Foundry Clockwork Solar Observatory Pinball 3D Table"
     ></canvas>
+
+    <!-- Sleek Translucent Antique-Brass DMD Top Strip -->
+    <header id="hud-top" class="dmd-bar" aria-label="Pinball Scoreboard">
+      <div class="dmd-brand">
+        <span class="dmd-title">SOLSTICE FOUNDRY</span>
+        <span class="dmd-sub">SOLAR OBSERVATORY</span>
+      </div>
+
+      <div class="dmd-score-group">
+        <span class="dmd-label">SCORE</span>
+        <span id="hud-score" class="dmd-score">0</span>
+      </div>
+
+      <div class="dmd-stats">
+        <div class="dmd-pill">
+          <span class="dmd-label">BALL</span>
+          <span id="hud-ball" class="dmd-val">1/3</span>
+        </div>
+        <div class="dmd-pill">
+          <span class="dmd-label">BONUS</span>
+          <span id="hud-bonus" class="dmd-val gold">1X</span>
+        </div>
+        <div class="dmd-pill">
+          <span class="dmd-label">COMBO</span>
+          <span id="hud-combo" class="dmd-val cyan">0X</span>
+        </div>
+      </div>
+
+      <div class="dmd-lamps">
+        <div class="lamp-group" title="Solar Locks">
+          <span class="lamp-cap">LOCK</span>
+          <span id="lamp-l1" class="lamp-orb">1</span>
+          <span id="lamp-l2" class="lamp-orb">2</span>
+          <span id="lamp-l3" class="lamp-orb">3</span>
+        </div>
+        <div class="lamp-group" title="S-O-L-A-R Drop Bank">
+          <span id="pip-s" class="lamp-pip">S</span>
+          <span id="pip-o" class="lamp-pip">O</span>
+          <span id="pip-l" class="lamp-pip">L</span>
+          <span id="pip-a" class="lamp-pip">A</span>
+          <span id="pip-r" class="lamp-pip">R</span>
+        </div>
+      </div>
+
+      <div class="dmd-callout-wrap">
+        <span id="hud-callout" class="dmd-callout">PULL PLUNGER</span>
+      </div>
+    </header>
+
+    <!-- Compact Lower-Apron Start Banner (Attract Mode Only, leaves table unobstructed) -->
+    <section id="overlay-attract" class="attract-ribbon hidden" aria-label="Start Game">
+      <div class="attract-info">
+        <h1>SOLSTICE FOUNDRY</h1>
+        <p id="attract-meta">3 BALLS · ELEVATED RAMPS · ECLIPSE MULTIBALL</p>
+      </div>
+      <button id="btn-start" type="button" class="brass-cta">PLAY NOW [ENTER]</button>
+    </section>
+
+    <!-- Pause Modal -->
+    <section id="overlay-pause" class="center-card hidden" aria-label="Game Paused">
+      <h2>TABLE PAUSED</h2>
+      <p>Press <kbd>P</kbd> or <kbd>Enter</kbd> to resume · <kbd>R</kbd> to reset</p>
+      <div class="card-actions">
+        <button id="btn-resume" type="button" class="brass-cta">RESUME</button>
+      </div>
+    </section>
+
+    <!-- Game Over Finale Card -->
+    <section id="overlay-gameover" class="center-card hidden" aria-label="Game Over Summary">
+      <div class="card-kicker">OBSERVATORY FINAL LOG</div>
+      <h2>GAME OVER</h2>
+      <div id="over-score" class="over-score">0</div>
+      <div id="over-record" class="over-record">BEST: 0</div>
+      <div class="over-grid">
+        <div><span>RAMP CHAINS</span><strong id="over-ramps">0</strong></div>
+        <div><span>MAX COMBO</span><strong id="over-combo">0X</strong></div>
+        <div><span>MULTIBALLS</span><strong id="over-mb">0</strong></div>
+        <div><span>S-O-L-A-R BANKS</span><strong id="over-banks">0</strong></div>
+        <div><span>BUMPER HITS</span><strong id="over-bumpers">0</strong></div>
+      </div>
+      <button id="btn-restart" type="button" class="brass-cta">PLAY AGAIN [ENTER]</button>
+    </section>
+
+    <!-- Discrete Bottom-Right Control Pill -->
+    <aside id="hud-controls" class="control-pill" aria-label="Controls">
+      <span class="ctrl-keys"><b>Z</b>/<b>&#9664;</b> &amp; <b>/</b>/<b>&#9654;</b> Flip · <b>&#9660;</b> Launch · <b>Space</b> Nudge</span>
+      <div class="ctrl-btns">
+        <button id="btn-left-flip" type="button" class="mini-btn" title="Left Flipper">L</button>
+        <button id="btn-launch" type="button" class="mini-btn accent" title="Hold & Release Plunger">LAUNCH</button>
+        <button id="btn-right-flip" type="button" class="mini-btn" title="Right Flipper">R</button>
+        <button id="btn-nudge" type="button" class="mini-btn" title="Nudge Table">NUDGE</button>
+        <button id="btn-mute" type="button" class="mini-btn" title="Toggle Sound (M)">SFX</button>
+        <button id="btn-pause" type="button" class="mini-btn" title="Pause (P)">PAUSE</button>
+        <button id="btn-reset" type="button" class="mini-btn" title="Reset (R)">RESET</button>
+      </div>
+    </aside>
+
     <p id="status-live" class="sr-only" role="status" aria-live="polite"></p>
   </main>
   <script type="module" src="./src/main.js"></script>

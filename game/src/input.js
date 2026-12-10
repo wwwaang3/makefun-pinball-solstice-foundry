@@ -1,41 +1,54 @@
-// Keyboard and pointer input controller for Solstice Foundry Pinball.
+// Keyboard, canvas pointer, and HUD button input handler for 3D pinball.
 
-import { TABLE } from './config.js';
-
-function pointInRect(pt, rect) {
-  return pt.x >= rect.x && pt.x <= rect.x + rect.w && pt.y >= rect.y && pt.y <= rect.y + rect.h;
-}
-
-export function createInput(canvas, renderer, callbacks) {
+export function createInput(canvas, callbacks) {
   const keys = new Set();
   const activePointers = new Map();
   let pendingNudge = 0;
   let lastNudgeDir = 1;
 
-  function updateFlippersAndPlunger() {
-    let left =
-      keys.has('ArrowLeft') ||
-      keys.has('KeyZ') ||
-      keys.has('KeyA') ||
-      keys.has('ShiftLeft');
-    let right =
-      keys.has('ArrowRight') ||
-      keys.has('Slash') ||
-      keys.has('KeyD') ||
-      keys.has('ShiftRight');
-    let plunger =
-      keys.has('ArrowDown') ||
-      keys.has('Enter') ||
-      keys.has('KeyS');
+  const btnStart = document.getElementById('btn-start');
+  const btnResume = document.getElementById('btn-resume');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnLeftFlip = document.getElementById('btn-left-flip');
+  const btnRightFlip = document.getElementById('btn-right-flip');
+  const btnLaunch = document.getElementById('btn-launch');
+  const btnNudge = document.getElementById('btn-nudge');
+  const btnMute = document.getElementById('btn-mute');
+  const btnPause = document.getElementById('btn-pause');
+  const btnReset = document.getElementById('btn-reset');
 
-    for (const role of activePointers.values()) {
-      if (role === 'left') left = true;
-      else if (role === 'right') right = true;
-      else if (role === 'plunger') plunger = true;
-    }
-
-    return { leftFlipper: left, rightFlipper: right, plungerHold: plunger };
+  function bindHoldButton(el, role) {
+    if (!el) return;
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (callbacks.unlockAudio) callbacks.unlockAudio();
+      activePointers.set(`btn-${role}-${e.pointerId}`, role);
+    });
+    const release = (e) => {
+      activePointers.delete(`btn-${role}-${e.pointerId}`);
+    };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', release);
   }
+
+  if (btnStart) btnStart.addEventListener('click', () => { if (callbacks.unlockAudio) callbacks.unlockAudio(); callbacks.onConfirm?.(); });
+  if (btnResume) btnResume.addEventListener('click', () => { if (callbacks.unlockAudio) callbacks.unlockAudio(); callbacks.onConfirm?.(); });
+  if (btnRestart) btnRestart.addEventListener('click', () => { if (callbacks.unlockAudio) callbacks.unlockAudio(); callbacks.onConfirm?.(); });
+  if (btnMute) btnMute.addEventListener('click', () => { if (callbacks.unlockAudio) callbacks.unlockAudio(); callbacks.onMute?.(); });
+  if (btnPause) btnPause.addEventListener('click', () => { if (callbacks.unlockAudio) callbacks.unlockAudio(); callbacks.onPause?.(); });
+  if (btnReset) btnReset.addEventListener('click', () => { if (callbacks.unlockAudio) callbacks.unlockAudio(); callbacks.onRestart?.(); });
+  if (btnNudge) {
+    btnNudge.addEventListener('click', () => {
+      if (callbacks.unlockAudio) callbacks.unlockAudio();
+      lastNudgeDir = -lastNudgeDir;
+      pendingNudge = lastNudgeDir;
+    });
+  }
+
+  bindHoldButton(btnLeftFlip, 'left');
+  bindHoldButton(btnRightFlip, 'right');
+  bindHoldButton(btnLaunch, 'plunger');
 
   function onKeyDown(e) {
     if (callbacks.unlockAudio) callbacks.unlockAudio();
@@ -53,19 +66,24 @@ export function createInput(canvas, renderer, callbacks) {
     if (e.repeat) return;
     keys.add(e.code);
 
-    if (e.code === 'Enter' || e.code === 'Space') {
-      if (callbacks.onConfirm && callbacks.onConfirm()) return;
+    if ((e.code === 'Enter' || e.code === 'Space') && callbacks.onConfirm && callbacks.onConfirm()) {
+      return;
     }
 
     if (e.code === 'Space') {
-      lastNudgeDir = keys.has('ArrowLeft') || keys.has('KeyZ') ? -1 : keys.has('ArrowRight') || keys.has('Slash') ? 1 : -lastNudgeDir;
+      lastNudgeDir =
+        keys.has('ArrowLeft') || keys.has('KeyZ')
+          ? -1
+          : keys.has('ArrowRight') || keys.has('Slash')
+            ? 1
+            : -lastNudgeDir;
       pendingNudge = lastNudgeDir;
     } else if (e.code === 'KeyP') {
-      if (callbacks.onPause) callbacks.onPause();
+      callbacks.onPause?.();
     } else if (e.code === 'KeyR') {
-      if (callbacks.onRestart) callbacks.onRestart();
+      callbacks.onRestart?.();
     } else if (e.code === 'KeyM') {
-      if (callbacks.onMute) callbacks.onMute();
+      callbacks.onMute?.();
     }
   }
 
@@ -73,61 +91,25 @@ export function createInput(canvas, renderer, callbacks) {
     keys.delete(e.code);
   }
 
-  function onPointerDown(e) {
+  function onCanvasPointerDown(e) {
     if (callbacks.unlockAudio) callbacks.unlockAudio();
-    const stagePt = renderer.screenToStage(e.clientX, e.clientY);
-    const buttons = renderer.getButtons();
-
     if (callbacks.isTitleOrOver && callbacks.isTitleOrOver()) {
-      if (pointInRect(stagePt, buttons.start) || stagePt.x < 946) {
-        if (callbacks.onConfirm) callbacks.onConfirm();
-        return;
-      }
-    }
-
-    if (pointInRect(stagePt, buttons.sound)) {
-      if (callbacks.onMute) callbacks.onMute();
+      callbacks.onConfirm?.();
       return;
     }
-    if (pointInRect(stagePt, buttons.pause)) {
-      if (callbacks.onPause) callbacks.onPause();
-      return;
-    }
-    if (pointInRect(stagePt, buttons.restart)) {
-      if (callbacks.onRestart) callbacks.onRestart();
-      return;
-    }
-    if (pointInRect(stagePt, buttons.nudgeBtn)) {
-      lastNudgeDir = -lastNudgeDir;
-      pendingNudge = lastNudgeDir;
-      return;
-    }
-
-    let role = null;
-    if (pointInRect(stagePt, buttons.leftFlipperBtn)) {
-      role = 'left';
-    } else if (pointInRect(stagePt, buttons.rightFlipperBtn)) {
-      role = 'right';
-    } else if (pointInRect(stagePt, buttons.plungerBtn)) {
+    const rect = canvas.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
+    let role = relX < 0.5 ? 'left' : 'right';
+    if (relX > 0.72 && relY > 0.55) {
       role = 'plunger';
-    } else if (
-      stagePt.x >= TABLE.offsetX + TABLE.shooterDividerX &&
-      stagePt.x <= TABLE.offsetX + TABLE.width &&
-      stagePt.y >= TABLE.offsetY
-    ) {
-      role = 'plunger';
-    } else if (stagePt.x >= TABLE.offsetX && stagePt.x < TABLE.offsetX + TABLE.shooterDividerX) {
-      role = stagePt.x < TABLE.offsetX + TABLE.playWidth * 0.5 ? 'left' : 'right';
     }
-
-    if (role) {
-      activePointers.set(e.pointerId, role);
-      if (canvas.setPointerCapture) {
-        try {
-          canvas.setPointerCapture(e.pointerId);
-        } catch {
-          // Ignore synthetic pointer events without active capture
-        }
+    activePointers.set(e.pointerId, role);
+    if (canvas.setPointerCapture) {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore synthetic event environments
       }
     }
   }
@@ -138,26 +120,30 @@ export function createInput(canvas, renderer, callbacks) {
 
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
-  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointerdown', onCanvasPointerDown);
   window.addEventListener('pointerup', onPointerUp);
   window.addEventListener('pointercancel', onPointerUp);
 
   return {
     sample() {
-      const state = updateFlippersAndPlunger();
+      let leftFlipper = keys.has('ArrowLeft') || keys.has('KeyZ') || keys.has('KeyA') || keys.has('ShiftLeft');
+      let rightFlipper = keys.has('ArrowRight') || keys.has('Slash') || keys.has('KeyD') || keys.has('ShiftRight');
+      let plungerHold = keys.has('ArrowDown') || keys.has('Enter') || keys.has('KeyS');
+
+      for (const role of activePointers.values()) {
+        if (role === 'left') leftFlipper = true;
+        else if (role === 'right') rightFlipper = true;
+        else if (role === 'plunger') plungerHold = true;
+      }
+
       const nudgeDir = pendingNudge;
       pendingNudge = 0;
-      return {
-        leftFlipper: state.leftFlipper,
-        rightFlipper: state.rightFlipper,
-        plungerHold: state.plungerHold,
-        nudgeDir,
-      };
+      return { leftFlipper, rightFlipper, plungerHold, nudgeDir };
     },
     destroy() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
     },

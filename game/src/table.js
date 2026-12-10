@@ -43,6 +43,32 @@ function buildDropTargets() {
   });
 }
 
+function catmullRom1D(p0, p1, p2, p3, t) {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+
+function subdivideSpline(anchors, segsPerSpan = 6) {
+  const pts = [];
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const p0 = anchors[Math.max(0, i - 1)];
+    const p1 = anchors[i];
+    const p2 = anchors[i + 1];
+    const p3 = anchors[Math.min(anchors.length - 1, i + 2)];
+    const count = i === anchors.length - 2 ? segsPerSpan + 1 : segsPerSpan;
+    for (let s = 0; s < count; s++) {
+      const t = s / segsPerSpan;
+      pts.push({
+        x: catmullRom1D(p0.x, p1.x, p2.x, p3.x, t),
+        y: catmullRom1D(p0.y, p1.y, p2.y, p3.y, t),
+        z: Math.max(0.04, Math.min(1.0, catmullRom1D(p0.z, p1.z, p2.z, p3.z, t))),
+      });
+    }
+  }
+  return pts;
+}
+
 function computeSplineLengths(points) {
   let total = 0;
   const cumulative = [0];
@@ -194,7 +220,7 @@ export function createTable() {
 
   const ramps = [
     (() => {
-      const points = [
+      const points = subdivideSpline([
         { x: 110, y: 267, z: 0.05 },
         { x: 90, y: 192, z: 0.65 },
         { x: 56, y: 120, z: 1.0 },
@@ -202,7 +228,7 @@ export function createTable() {
         { x: 28, y: 312, z: 0.92 },
         { x: 34, y: 446, z: 0.62 },
         { x: 68, y: 526, z: 0.08 },
-      ];
+      ]);
       const { total, cumulative } = computeSplineLengths(points);
       return {
         id: 'left',
@@ -219,7 +245,7 @@ export function createTable() {
       };
     })(),
     (() => {
-      const points = [
+      const points = subdivideSpline([
         { x: 418, y: 258, z: 0.05 },
         { x: 444, y: 182, z: 0.65 },
         { x: 476, y: 124, z: 1.0 },
@@ -227,7 +253,7 @@ export function createTable() {
         { x: 490, y: 322, z: 0.92 },
         { x: 478, y: 452, z: 0.6 },
         { x: 452, y: 526, z: 0.08 },
-      ];
+      ]);
       const { total, cumulative } = computeSplineLengths(points);
       return {
         id: 'right',

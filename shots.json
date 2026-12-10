@@ -1,6 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=42" },
-  { "name": "2-ramp.jpg", "query": "?shot=ramp&seed=42" },
-  { "name": "3-multiball.jpg", "query": "?shot=multiball&seed=42" },
-  { "name": "4-end.jpg", "query": "?shot=end&seed=42" }
+  { "name": "1-cover.jpg", "query": "?shot=cover&seed=42" },
+  { "name": "2-multiball.jpg", "query": "?shot=multiball&seed=42" },
+  { "name": "3-attract.jpg", "query": "?shot=attract&seed=42" },
+  { "name": "4-gameover.jpg", "query": "?shot=gameover&seed=42" }
 ]

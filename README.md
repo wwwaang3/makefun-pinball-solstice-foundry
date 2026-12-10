@@ -4,13 +4,13 @@
 [![rank](https://make.fun/badge/best-pinball-game-20261208-1600/wwwaang3/makefun-pinball-solstice-foundry/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 [![reward](https://make.fun/badge/best-pinball-game-20261208-1600/wwwaang3/makefun-pinball-solstice-foundry/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
 
-**Solstice Foundry — Clockwork Solar Observatory Pinball**: an original, offline HTML5 Canvas + WebAudio pinball game built for make.fun's `best-pinball-game-20261208-1600` competition.
+**Solstice Foundry — Clockwork Solar Observatory Pinball**: an original, full-bleed Three.js 3D PBR WebGL pinball cabinet with 480Hz physics, procedural lacquered playfield artwork, and offline WebAudio synthesis built for make.fun's `best-pinball-game-20261208-1600` competition.
 
 ## Features
-- **480Hz sub-stepped physics** (`8` substeps per frame): continuous capsule flipper collisions with angular velocity impulse, ball-ball multiball collisions, Z-layered elevated copper wireform ramps, spring plunger, and Spacebar nudge with tilt-bob penalty.
-- **Complete Clockwork Observatory Table**: Twin bottom flippers + upper-right terrace flipper, 4 Solar Coil Pop Bumpers, 2 elevated copper wireform ramps (Astrolabe Ramp & Furnace Spiral), 5-bank `S-O-L-A-R` drop targets, `S-U-N` lane-shift rollovers, Left Orbit Turbine Spinner, Magnetic Eclipse Lock scoop, Crucible Kickback outlane save, and timed Solar Shield Ball Saver.
-- **Deep Arcade Ruleset**: Plunger Skill Shot, `2X–8X` Bonus Multiplier, timed Ramp Combos, 3-Ball **Eclipse Multiball** with Jackpots & Super Jackpot, and **Solstice Meltdown 2X** wizard mode.
-- **Zero External Assets**: 100% original procedural 2.5D Canvas art and WebAudio sound synthesis running completely offline under `game/`.
+- **Full-Bleed 3D WebGL Cabinet (`three@0.170.0` vendored offline)**: Beveled walnut and brushed-brass cabinet with backlit marquee, rotating **3D Brass Armillary Sphere / Solar Orrery**, 4 sculpted 3D pop bumpers with shockwaves, elevated copper wireform + translucent acrylic ramps with LED chasers, physical dropping 5-bank `S-O-L-A-R` targets, 3D coiled brass spring plunger, and mirror-chrome PBR steel pinballs.
+- **Procedural Playfield Artwork & Dynamic Lighting**: High-resolution illustrated observatory deck (diffuse, roughness, bump, and live emissive under-glass inserts) with clearcoat lacquer and real dynamic shadows.
+- **480Hz Sub-Stepped Physics (`8` substeps/frame)**: Continuous capsule flipper collisions with angular velocity transfer & cradle control, multiball ball-ball collisions, Z-elevated ramp splines, and Spacebar nudge with tilt-bob penalty.
+- **Deep Arcade Ruleset**: Plunger Skill Shot, `2X–8X` Bonus Multiplier, timed Ramp Combos, 3-Ball **Eclipse Multiball** with Jackpots & Super Jackpot, **Solstice Meltdown 2X** wizard mode, Crucible Kickback, and timed Solar Shield Ball Saver.
 
 ## Run it
 

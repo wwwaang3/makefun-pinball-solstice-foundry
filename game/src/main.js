@@ -1,11 +1,12 @@
-// Application entry point: fixed-timestep loop, persistence, audio binding, and ?shot= inspection mode.
+// Main application bootstrap: Three.js 3D WebGL scene, 480Hz pinball rules loop, DMD HUD, and ?shot= staging.
 
 import { PHYSICS, STORAGE_KEY } from './config.js';
 import { createAudio } from './audio.js';
+import { createHud, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './hud.js';
 import { createInput } from './input.js';
 import { createRandom } from './random.js';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 import { createWorld } from './rules.js';
+import { createScene3D } from './scene3d.js';
 import { stageShot } from './shots.js';
 
 const params = new URLSearchParams(window.location.search);
@@ -17,7 +18,8 @@ const canvas = document.getElementById('pinball-canvas');
 const statusLive = document.getElementById('status-live');
 const audio = createAudio();
 const world = createWorld(createRandom(seed), shotName ? null : audio);
-const renderer = createRenderer(canvas);
+const scene3d = createScene3D(canvas, world.state.table);
+const hud = createHud();
 
 function readBest() {
   try {
@@ -31,7 +33,7 @@ function saveBest(score) {
   try {
     window.localStorage.setItem(STORAGE_KEY, String(score));
   } catch {
-    // Ignore storage denial in private or sandboxed environments
+    // Ignore restricted localStorage access
   }
 }
 
@@ -40,12 +42,13 @@ function announce(msg) {
 }
 
 if (shotName) {
-  const scene = stageShot(shotName, world);
+  const staged = stageShot(shotName, world);
   let frames = 0;
   function paintShot() {
-    renderer.draw(world.state, scene.screen, scene.best, false);
+    scene3d.render(world.state);
+    hud.update(world.state, staged.screen, staged.best, false);
     frames += 1;
-    if (frames < 2) {
+    if (frames < 3) {
       requestAnimationFrame(paintShot);
     } else {
       window.__shotReady = true;
@@ -62,10 +65,48 @@ if (shotName) {
     world.reset();
     accumulator = 0;
     screen = SCREEN_PLAY;
-    announce('Solstice Foundry started. Pull plunger to launch Ball 1.');
+    announce('Solstice Foundry started. Hold and release Enter or Down Arrow to launch.');
   }
 
-  const input = createInput(canvas, renderer, {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && screen === SCREEN_PLAY) {
+      screen = SCREEN_PAUSED;
+      announce('Game paused.');
+    }
+  });
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const elapsedSec = Math.max(0, Math.min(0.15, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (screen === SCREEN_TITLE) {
+      world.state.elapsed += elapsedSec;
+    } else if (screen === SCREEN_PLAY) {
+      const controls = input.sample();
+      accumulator += elapsedSec;
+      while (accumulator >= PHYSICS.step && !world.state.gameOver) {
+        world.step(PHYSICS.step, controls);
+        accumulator -= PHYSICS.step;
+      }
+      if (world.state.gameOver) {
+        screen = SCREEN_OVER;
+        if (world.state.score > best) {
+          best = world.state.score;
+          saveBest(best);
+        }
+        announce(`Game over. Final score ${world.state.score.toLocaleString('en-US')}.`);
+      }
+    } else {
+      accumulator = 0;
+    }
+
+    scene3d.render(world.state);
+    hud.update(world.state, screen, best, audio.isMuted());
+  }
+
+  // Bind input reference for live gameplay sampling
+  const input = createInput(canvas, {
     unlockAudio: () => audio.unlock(),
     isTitleOrOver: () => screen === SCREEN_TITLE || screen === SCREEN_OVER,
     onConfirm: () => {
@@ -89,51 +130,13 @@ if (shotName) {
         announce('Game resumed.');
       }
     },
-    onRestart: () => {
-      startNewGame();
-    },
+    onRestart: () => startNewGame(),
     onMute: () => {
       const muted = audio.toggleMute();
       announce(muted ? 'Audio muted.' : 'Audio unmuted.');
     },
   });
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && screen === SCREEN_PLAY) {
-      screen = SCREEN_PAUSED;
-      announce('Game paused.');
-    }
-  });
-
-  function frame(now) {
-    requestAnimationFrame(frame);
-    const elapsedSec = Math.min(0.15, (now - lastTime) / 1000);
-    lastTime = now;
-
-    const controls = input.sample();
-    if (screen === SCREEN_TITLE) {
-      world.state.elapsed += elapsedSec;
-    } else if (screen === SCREEN_PLAY) {
-      accumulator += elapsedSec;
-      while (accumulator >= PHYSICS.step && !world.state.gameOver) {
-        world.step(PHYSICS.step, controls);
-        accumulator -= PHYSICS.step;
-      }
-      if (world.state.gameOver) {
-        screen = SCREEN_OVER;
-        if (world.state.score > best) {
-          best = world.state.score;
-          saveBest(best);
-        }
-        announce(`Game over. Final score ${world.state.score.toLocaleString('en-US')}.`);
-      }
-    } else {
-      accumulator = 0;
-    }
-
-    renderer.draw(world.state, screen, best, audio.isMuted());
-  }
-
-  announce('Solstice Foundry Pinball ready. Click or press Enter to play.');
+  announce('Solstice Foundry 3D Pinball ready. Press Enter or click to play.');
   requestAnimationFrame(frame);
 }

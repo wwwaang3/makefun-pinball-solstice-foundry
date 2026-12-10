@@ -11,8 +11,8 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #0b0806;
-  color: #f4e6cc;
+  background: #090604;
+  color: #f6ebd6;
   font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
   user-select: none;
   -webkit-user-select: none;
@@ -21,23 +21,382 @@ body {
 .cabinet-stage {
   position: fixed;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 50% 42%, #1d1510 0%, #090604 100%);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #241911 0%, #090604 100%);
 }
 
 #pinball-canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   touch-action: none;
+}
+
+/* Sleek Translucent Antique-Brass DMD Top Bar */
+.dmd-bar {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1228px, calc(100vw - 24px));
+  height: 54px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.88) 0%, rgba(11, 13, 20, 0.90) 100%);
+  border: 1.5px solid rgba(226, 183, 99, 0.65);
+  border-radius: 10px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 228, 163, 0.25);
+  backdrop-filter: blur(8px);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.dmd-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.dmd-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f3ce7b;
+}
+
+.dmd-sub {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #f09e66;
+}
+
+.dmd-score-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 12px;
+  background: rgba(7, 9, 14, 0.72);
+  border: 1px solid rgba(226, 183, 99, 0.35);
+  border-radius: 7px;
+}
+
+.dmd-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #9ba5b5;
+}
+
+.dmd-score {
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 25px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffe38c;
+  text-shadow: 0 0 12px rgba(255, 183, 50, 0.6);
+}
+
+.dmd-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dmd-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 9px;
+  background: rgba(12, 16, 26, 0.75);
+  border: 1px solid rgba(184, 137, 58, 0.35);
+  border-radius: 6px;
+}
+
+.dmd-val {
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #f6ebd6;
+}
+
+.dmd-val.gold { color: #ffb732; }
+.dmd-val.cyan { color: #54e5f5; }
+
+.dmd-lamps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lamp-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lamp-cap {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  color: #9ba5b5;
+  margin-right: 2px;
+}
+
+.lamp-orb,
+.lamp-pip {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(18, 25, 38, 0.9);
+  border: 1px solid rgba(140, 110, 62, 0.55);
+  color: #7f8a9c;
+}
+
+.lamp-pip {
+  border-radius: 5px;
+  width: 19px;
+  height: 19px;
+}
+
+.lamp-orb.lit {
+  background: #43d9e8;
+  border-color: #ffffff;
+  color: #071217;
+  box-shadow: 0 0 10px rgba(67, 217, 232, 0.8);
+}
+
+.lamp-orb.gold {
+  background: #ffb732;
+  border-color: #ffffff;
+  color: #1c1005;
+  box-shadow: 0 0 12px rgba(255, 183, 50, 0.9);
+}
+
+.lamp-pip.lit {
+  background: #4be88d;
+  border-color: #ffffff;
+  color: #08180e;
+  box-shadow: 0 0 9px rgba(75, 232, 141, 0.8);
+}
+
+.dmd-callout-wrap {
+  min-width: 190px;
+  text-align: right;
+}
+
+.dmd-callout {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(255, 183, 50, 0.14);
+  border: 1px solid rgba(255, 183, 50, 0.5);
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffe38c;
+}
+
+/* Attract Mode Ribbon docked neatly in bottom-left corner so entire 3D playfield & flippers stay 100% clear */
+.attract-ribbon {
+  position: fixed;
+  bottom: 12px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  background: linear-gradient(180deg, rgba(16, 20, 30, 0.90) 0%, rgba(11, 13, 19, 0.94) 100%);
+  border: 1.5px solid #eec774;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 20px rgba(255, 183, 50, 0.22);
+  z-index: 30;
+}
+
+.attract-info h1 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: #f4d284;
+}
+
+.attract-info p {
+  margin: 2px 0 0;
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: 9.5px;
+  color: #9beeff;
+}
+
+/* Pause & Game Over Cards */
+.center-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 356px;
+  padding: 18px 22px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(13, 17, 27, 0.84) 0%, rgba(8, 11, 18, 0.88) 100%);
+  border: 2px solid #eec774;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.8), 0 0 28px rgba(255, 183, 50, 0.22);
+  backdrop-filter: blur(8px);
+  z-index: 35;
+}
+
+.card-kicker {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #9ba5b5;
+}
+
+.center-card h2 {
+  margin: 4px 0 10px;
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  color: #f4d284;
+}
+
+.center-card p {
+  margin: 0 0 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  color: #c7d0de;
+}
+
+.over-score {
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: 40px;
+  font-weight: 800;
+  color: #ffe38c;
+  text-shadow: 0 0 16px rgba(255, 183, 50, 0.55);
+}
+
+.over-record {
+  margin: 4px 0 14px;
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4be88d;
+}
+
+.over-grid {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  background: rgba(8, 11, 17, 0.72);
+  border: 1px solid rgba(184, 137, 58, 0.35);
+  border-radius: 10px;
+}
+
+.over-grid div {
+  display: flex;
+  justify-content: space-between;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  color: #9ba5b5;
+}
+
+.over-grid strong {
+  font-family: "SFMono-Regular", Menlo, monospace;
+  color: #f6ebd6;
+}
+
+.brass-cta {
+  padding: 10px 22px;
+  border: 1.5px solid #fff3cf;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffe38c 0%, #c86d3b 100%);
+  color: #1b0e06;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(255, 183, 50, 0.4);
+}
+
+.brass-cta:hover {
+  filter: brightness(1.08);
+}
+
+/* Discrete Bottom-Right Control Pill */
+.control-pill {
+  position: fixed;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(12, 15, 22, 0.82);
+  border: 1px solid rgba(226, 183, 99, 0.45);
+  border-radius: 9px;
+  backdrop-filter: blur(6px);
+  z-index: 25;
+}
+
+.ctrl-keys {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10.5px;
+  color: #aeb8c7;
+}
+
+.ctrl-keys b {
+  color: #f3ce7b;
+}
+
+.ctrl-btns {
+  display: flex;
+  gap: 5px;
+}
+
+.mini-btn {
+  padding: 4px 8px;
+  border: 1px solid rgba(184, 137, 58, 0.65);
+  border-radius: 5px;
+  background: rgba(24, 30, 44, 0.9);
+  color: #f6ebd6;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-#pinball-canvas:focus-visible {
-  outline: 2px solid #f5b942;
-  outline-offset: -2px;
+.mini-btn.accent {
+  border-color: #ffe38c;
+  background: rgba(196, 106, 59, 0.85);
+  color: #fff8e7;
+}
+
+.mini-btn.active {
+  background: rgba(67, 217, 232, 0.35);
+  border-color: #54e5f5;
+  color: #ffffff;
+}
+
+.hidden {
+  display: none !important;
 }
 
 .sr-only {

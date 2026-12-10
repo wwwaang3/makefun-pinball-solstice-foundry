@@ -1,16 +1,11 @@
-// Configuration, palette, dimensions, and physics tuning for Solstice Foundry Pinball.
+// Configuration, 3D cabinet coordinate mapping, palette, physics tuning, and scoring constants.
 
 export const STAGE = {
   width: 1280,
   height: 800,
-  leftWingWidth: 350,
-  cabinetWidth: 580,
-  rightWingWidth: 350,
 };
 
 export const TABLE = {
-  offsetX: 364,
-  offsetY: 22,
   width: 552,
   height: 756,
   playWidth: 508,
@@ -27,6 +22,29 @@ export const TABLE = {
   plungerRestY: 694,
   plungerMaxPull: 58,
 };
+
+// 2D physics pixels -> 3D world units (1 unit = 55.2 px; table spans X[-5..+5], Z[-6.85..+6.85]).
+export const WORLD3D = {
+  pxPerUnit: 55.2,
+  width: 552 / 55.2,
+  depth: 756 / 55.2,
+  centerX: 276,
+  centerY: 378,
+  ballRadius: 11 / 55.2,
+  rampMaxLift: 1.15,
+};
+
+export function toWorldX(tableX) {
+  return (tableX - WORLD3D.centerX) / WORLD3D.pxPerUnit;
+}
+
+export function toWorldZ(tableY) {
+  return (tableY - WORLD3D.centerY) / WORLD3D.pxPerUnit;
+}
+
+export function toWorldLen(px) {
+  return px / WORLD3D.pxPerUnit;
+}
 
 export const PHYSICS = {
   step: 1 / 60,
@@ -76,36 +94,17 @@ export const SCORING = {
 };
 
 export const PALETTE = {
-  walnutDark: '#1b110b',
-  walnutMid: '#2f1e14',
-  walnutHighlight: '#4a3121',
-  obsidian: '#0c1018',
-  obsidianSlate: '#121824',
-  slateInlay: '#1b2434',
-  brassDark: '#6b4d21',
-  brassMid: '#b8893a',
-  brassBright: '#eec774',
-  copperDark: '#6d351c',
-  copperMid: '#c46a3b',
-  copperBright: '#f5a673',
-  amberGlow: '#ffb732',
-  amberHot: '#ffe38c',
-  cyanGlow: '#43d9e8',
-  cyanSoft: '#a6f4fc',
-  crimsonGlow: '#ff5247',
-  emeraldGlow: '#4be88d',
-  ivory: '#f6ebd6',
-  chromeLight: '#ffffff',
-  chromeMid: '#b8c4d4',
-  chromeDark: '#4f5d70',
-  inkMuted: '#9aa4b4',
-  inkBright: '#f5ebd8',
+  walnutDark: 0x26170e,
+  walnutMid: 0x452817,
+  brassDark: 0x735223,
+  brassMid: 0xc29140,
+  brassBright: 0xf4cf7c,
+  copperMid: 0xd0713f,
+  copperBright: 0xffb380,
+  amberGlow: 0xffb732,
+  cyanGlow: 0x43d9e8,
+  emeraldGlow: 0x4be88d,
+  ivory: 0xf6ebd6,
 };
 
-export const STORAGE_KEY = 'solstice_foundry_pinball_best_v1';
-
-export const FONTS = {
-  display: '"Palatino Linotype", "Book Antiqua", Georgia, serif',
-  mono: '"SFMono-Regular", Menlo, Monaco, Consolas, monospace',
-  ui: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-};
+export const STORAGE_KEY = 'solstice_foundry_pinball_best_v2';

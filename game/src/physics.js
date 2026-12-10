@@ -125,12 +125,12 @@ function resolveFlipper(ball, flipper) {
   const relVn = relVx * nx + relVy * ny;
 
   if (relVn < 0) {
-    const bounce = Math.abs(flipper.angVel) > 2 ? 0.56 : PHYSICS.flipperRestitution;
+    const bounce = Math.abs(flipper.angVel) > 2 ? 0.58 : 0.26;
     ball.vx -= (1 + bounce) * relVn * nx;
     ball.vy -= (1 + bounce) * relVn * ny;
     if (Math.abs(flipper.angVel) > 4) {
-      ball.vx += surfVx * 0.35;
-      ball.vy += surfVy * 0.35;
+      ball.vx += surfVx * 0.36;
+      ball.vy += surfVy * 0.36;
     }
     clampSpeed(ball);
     return true;
