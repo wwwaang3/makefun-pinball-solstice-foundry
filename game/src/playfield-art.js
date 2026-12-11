@@ -221,6 +221,38 @@ export function createPlayfieldArt(maxAnisotropy = 4) {
   dctx.stroke();
   dctx.restore();
 
+  // Multiplier Jewel Medallions (2X / 3X / 5X) & Inlane/Outlane Star Sockets
+  [
+    [224, 396, '2X', '#54e5f5'],
+    [261, 414, '3X', '#ffd966'],
+    [298, 396, '5X', '#ff8048'],
+  ].forEach(([mx, my, label, col]) => {
+    dctx.save();
+    dctx.translate(mx, my);
+    dctx.rotate(Math.PI * 0.25);
+    dctx.fillStyle = '#152236';
+    dctx.strokeStyle = col;
+    dctx.lineWidth = 2;
+    dctx.fillRect(-10, -10, 20, 20);
+    dctx.strokeRect(-10, -10, 20, 20);
+    dctx.rotate(-Math.PI * 0.25);
+    dctx.fillStyle = col;
+    dctx.font = 'bold 9px monospace';
+    dctx.textAlign = 'center';
+    dctx.textBaseline = 'middle';
+    dctx.fillText(label, 0, 1);
+    dctx.restore();
+  });
+
+  [
+    [33, 548, '#4be88d'],
+    [71, 548, '#54e5f5'],
+    [451, 548, '#54e5f5'],
+    [489, 548, '#ff8048'],
+  ].forEach(([ix, iy, col]) => {
+    drawStarburst(dctx, ix, iy, 5, 11, 5, '#122030', col);
+  });
+
   // Lower Copper & Walnut Decorative Apron Plates
   const drawApronArt = (pts, label, xMid) => {
     drawPolygon(dctx, pts);
@@ -312,7 +344,9 @@ export function createPlayfieldArt(maxAnisotropy = 4) {
     const key = [
       pulse,
       state.table.rollovers.map((r) => (r.lit ? 1 : 0)).join(''),
+      state.table.inlaneLanes.map((l) => (l.lit || l.flash > 0.1 ? 1 : 0)).join(''),
       state.table.dropTargets.map((d) => (d.up ? 1 : 0)).join(''),
+      state.multiplier,
       state.lockLit ? 1 : 0,
       state.multiballActive ? 1 : 0,
       state.meltdownActive ? 1 : 0,
@@ -346,7 +380,7 @@ export function createPlayfieldArt(maxAnisotropy = 4) {
       ectx.stroke();
     }
 
-    // S-U-N Top Rollover Lamps
+    // S-U-N Top Rollover Lamps & Inlane/Outlane Stars
     for (const r of state.table.rollovers) {
       if (r.lit || r.flash > 0.1 || state.skillShotTimer > 0) {
         ectx.beginPath();
@@ -355,6 +389,35 @@ export function createPlayfieldArt(maxAnisotropy = 4) {
         ectx.fill();
       }
     }
+    for (const lane of state.table.inlaneLanes) {
+      const lit = lane.lit || lane.flash > 0.1;
+      drawStarburst(
+        ectx,
+        lane.x,
+        lane.y,
+        5,
+        11.5,
+        5.5,
+        lit ? (lane.kind === 'in' ? '#63f0ff' : '#52f59a') : 'rgba(255, 195, 70, 0.28)',
+        lit ? '#ffffff' : null
+      );
+    }
+
+    // Multiplier Jewel Diamonds (2X / 3X / 5X)
+    [
+      [224, 396, 2, '#54e5f5'],
+      [261, 414, 3, '#ffd966'],
+      [298, 396, 5, '#ff7840'],
+    ].forEach(([mx, my, req, col]) => {
+      if (state.multiplier >= req) {
+        ectx.save();
+        ectx.translate(mx, my);
+        ectx.rotate(Math.PI * 0.25);
+        ectx.fillStyle = col;
+        ectx.fillRect(-9, -9, 18, 18);
+        ectx.restore();
+      }
+    });
 
     // S-O-L-A-R Drop Target Inserts
     for (const dt of state.table.dropTargets) {

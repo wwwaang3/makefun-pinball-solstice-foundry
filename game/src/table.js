@@ -192,6 +192,13 @@ export function createTable() {
     { id: 2, letter: 'N', x: 329, y: 78, r: 13, lit: false, flash: 0 },
   ];
 
+  const inlaneLanes = [
+    { id: 0, kind: 'out', x: 33, y: 548, r: 12, lit: false, flash: 0 },
+    { id: 1, kind: 'in', x: 71, y: 548, r: 12, lit: false, flash: 0 },
+    { id: 2, kind: 'in', x: 451, y: 548, r: 12, lit: false, flash: 0 },
+    { id: 3, kind: 'out', x: 489, y: 548, r: 12, lit: false, flash: 0 },
+  ];
+
   const spinner = {
     x1: 16,
     x2: 78,
@@ -323,6 +330,7 @@ export function createTable() {
     posts,
     bumpers,
     rollovers,
+    inlaneLanes,
     dropTargets: buildDropTargets(),
     spinner,
     lockPocket,
@@ -336,6 +344,10 @@ export function resetTableForNewGame(table) {
   for (const r of table.rollovers) {
     r.lit = false;
     r.flash = 0;
+  }
+  for (const lane of table.inlaneLanes) {
+    lane.lit = false;
+    lane.flash = 0;
   }
   for (const dt of table.dropTargets) {
     dt.up = true;

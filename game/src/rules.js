@@ -31,6 +31,9 @@ export function createWorld(random, audio = null) {
     maxCombo: 0,
     multiballsStarted: 0,
     solarBanksCleared: 0,
+    spinnerMult: 1,
+    spinnerTimer: 0,
+    cameraPreset: 'standard',
     tilted: false,
     gameOver: false,
     elapsed: 0,
@@ -43,9 +46,9 @@ export function createWorld(random, audio = null) {
     stats: { lastBonusAwarded: 0 },
   };
 
-  function addPopup(text, x, y, color = '#ffe38c') {
-    world.popups.push({ text, x, y, color, life: 1.15, maxLife: 1.15 });
-    if (world.popups.length > 18) world.popups.shift();
+  function addPopup(text, x, y, color = '#ffe38c', z = 0.38) {
+    world.popups.push({ text, x, y, z, color, life: 1.25, maxLife: 1.25 });
+    if (world.popups.length > 10) world.popups.shift();
   }
 
   function addSparks(x, y, color = '#ffb732', count = 10) {
@@ -72,11 +75,11 @@ export function createWorld(random, audio = null) {
     world.calloutTimer = 4.5;
   }
 
-  function award(points, x = 279, y = 320, color = '#ffe38c') {
+  function award(points, x = 279, y = 320, color = '#ffe38c', z = 0.42) {
     const modeScale = world.meltdownActive ? 2 : 1;
     const total = Math.round(points * world.multiplier * modeScale);
     world.score += total;
-    addPopup(`+${total.toLocaleString('en-US')}`, x, y, color);
+    addPopup(`+${total.toLocaleString('en-US')}`, x, y, color, z);
     return total;
   }
 
@@ -137,6 +140,8 @@ export function createWorld(random, audio = null) {
     world.nudge.meter = 0;
     world.comboCount = 0;
     world.comboTimer = 0;
+    world.spinnerMult = 1;
+    world.spinnerTimer = 0;
     world.skillShotTimer = 0;
     world.ballSaveTimer = 0;
     world.multiballActive = false;
@@ -187,10 +192,29 @@ export function createWorld(random, audio = null) {
         if (audio) audio.slingshot();
         award(SCORING.slingshot, ev.x, ev.y - 14, '#f5a673');
         addSparks(ev.x, ev.y, '#f5a673', 7);
+      } else if (ev.type === 'spinnerHit') {
+        world.spinnerMult = Math.min(8, world.spinnerMult + 1);
+        world.spinnerTimer = 6.0;
+        addSparks(ev.x, ev.y, '#ffe38c', 10);
+        if (world.spinnerMult >= 3) {
+          setBanner(`SPINNER FRENZY x${world.spinnerMult}!`, 2.2);
+          addPopup(`SPINNER x${world.spinnerMult}`, ev.x, ev.y - 16, '#ffe38c', 0.65);
+        }
       } else if (ev.type === 'spinnerTick') {
         if (audio) audio.spinner();
-        const pts = world.multiballActive ? SCORING.spinnerBase * 2 : SCORING.spinnerBase;
-        award(pts, ev.x, ev.y - 10, '#a6f4fc');
+        const pts = SCORING.spinnerBase * world.spinnerMult * (world.multiballActive ? 2 : 1);
+        world.score += Math.round(pts * world.multiplier);
+      } else if (ev.type === 'inlane') {
+        const lane = world.table.inlaneLanes[ev.id];
+        if (lane) lane.lit = true;
+        award(lane?.kind === 'in' ? 3500 : 1500, ev.x, ev.y - 14, '#7cf2ff', 0.35);
+        if (world.table.inlaneLanes[1].lit && world.table.inlaneLanes[2].lit) {
+          world.table.inlaneLanes[1].lit = false;
+          world.table.inlaneLanes[2].lit = false;
+          world.table.kickback.lit = true;
+          award(10000, 261, 560, '#4be88d', 0.45);
+          setBanner('INLANES COMPLETE — KICKBACK LIT!', 2.2);
+        }
       } else if (ev.type === 'rollover') {
         const lane = world.table.rollovers[ev.id];
         if (lane) lane.lit = true;
@@ -327,6 +351,13 @@ export function createWorld(random, audio = null) {
       if (world.comboTimer <= 0) {
         world.comboTimer = 0;
         world.comboCount = 0;
+      }
+    }
+    if (world.spinnerTimer > 0) {
+      world.spinnerTimer -= dt;
+      if (world.spinnerTimer <= 0) {
+        world.spinnerTimer = 0;
+        world.spinnerMult = 1;
       }
     }
     if (world.skillShotTimer > 0) world.skillShotTimer = Math.max(0, world.skillShotTimer - dt);

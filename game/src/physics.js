@@ -368,6 +368,14 @@ export function stepPhysics(world, dt, controls, random) {
           }
         }
 
+        // Inlane / Outlane Rollover Sensors
+        for (const lane of table.inlaneLanes) {
+          if (Math.hypot(ball.x - lane.x, ball.y - lane.y) < lane.r + 3 && lane.flash <= 0.1) {
+            lane.flash = 1;
+            events.push({ type: 'inlane', id: lane.id, kind: lane.kind, x: lane.x, y: lane.y });
+          }
+        }
+
         // Left Orbit Turbine Spinner
         if (
           ball.x >= table.spinner.x1 &&
@@ -376,9 +384,10 @@ export function stepPhysics(world, dt, controls, random) {
             (ball.prevY <= table.spinner.y && ball.y > table.spinner.y))
         ) {
           const speedMag = Math.hypot(ball.vx, ball.vy);
-          if (speedMag > 160) {
-            table.spinner.spinVel = Math.max(table.spinner.spinVel, Math.min(44, speedMag * 0.048));
+          if (speedMag > 150) {
+            table.spinner.spinVel = Math.max(table.spinner.spinVel, Math.min(58, speedMag * 0.068));
             table.spinner.flash = 1;
+            events.push({ type: 'spinnerHit', x: (table.spinner.x1 + table.spinner.x2) * 0.5, y: table.spinner.y });
           }
         }
 
@@ -450,6 +459,7 @@ export function stepPhysics(world, dt, controls, random) {
   }
   for (const s of table.slingshots) if (s.flash > 0) s.flash = Math.max(0, s.flash - dt * 4.5);
   for (const r of table.rollovers) if (r.flash > 0) r.flash = Math.max(0, r.flash - dt * 2.4);
+  for (const lane of table.inlaneLanes) if (lane.flash > 0) lane.flash = Math.max(0, lane.flash - dt * 2.2);
   for (const dtTarget of table.dropTargets) if (dtTarget.flash > 0) dtTarget.flash = Math.max(0, dtTarget.flash - dt * 2.5);
   for (const ramp of table.ramps) if (ramp.flash > 0) ramp.flash = Math.max(0, ramp.flash - dt * 1.6);
 

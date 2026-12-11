@@ -32,48 +32,53 @@ export function stageShot(shotName, world) {
   const dt = PHYSICS.step;
 
   if (shotName === 'cover') {
-    // Peak single-ball action at 348,500: gleaming ball climbing elevated Astrolabe Ramp, bumpers flaring, zero modal!
+    // Hero full-cabinet action shot: chrome ball carving up Left Astrolabe Ramp with cyan comet trail & floating callout
     for (let i = 0; i < 360; i++) {
       world.step(dt, autopilotControls(world));
     }
+    world.state.cameraPreset = 'standard';
     world.state.table.dropTargets[0].up = false;
     world.state.table.dropTargets[1].up = false;
     world.state.table.dropTargets[2].up = false;
     world.state.table.dropTargets[4].up = false;
     world.state.table.rollovers[0].lit = true;
     world.state.table.rollovers[1].lit = true;
+    world.state.table.inlaneLanes[1].lit = true;
+    world.state.table.inlaneLanes[2].lit = true;
     world.state.ballNumber = 1;
     world.state.multiplier = 3;
-    world.state.comboCount = 3;
+    world.state.comboCount = 4;
     world.state.comboTimer = 6.8;
     world.state.solarLocks = 2;
     world.state.rampShots = 4;
     world.state.bumperHits = 18;
-    world.state.score = 348500;
 
     // Launch ball cleanly into Left Astrolabe Ramp mouth so real physics elevates it along the 3D wireform
     world.state.balls = [createBall(110, 274, -155, -740, false)];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 16; i++) {
       world.step(dt, { leftFlipper: false, rightFlipper: true, plungerHold: false, nudgeDir: 0 });
     }
     world.state.score = 348500;
+    world.state.popups = [];
     world.state.table.bumpers[1].flash = 0.95;
     world.state.table.bumpers[1].ring = 0.72;
-    world.state.table.bumpers[0].flash = 0.5;
-    world.addSparks(88, 194, '#43d9e8', 16);
-    world.addSparks(218, 210, '#ffb732', 14);
-    world.setBanner('ASTROLABE RAMP! 3X COMBO', 3.5);
+    world.state.table.bumpers[0].flash = 0.52;
+    world.addSparks(88, 194, '#43d9e8', 18);
+    world.addSparks(218, 210, '#ffb732', 16);
+    world.addPopup('+75,000 RAMP COMBO!', 152, 294, '#54e8ff', 0.82);
+    world.setBanner('ASTROLABE RAMP 4X', 3.5);
     return { screen: SCREEN_PLAY, best: 1142800 };
   }
 
   if (shotName === 'multiball') {
-    // 3-Ball Eclipse Multiball mid-chaos at 784,200 with 3 mirror-chrome balls and blazing gold Orrery
+    // Explosive 3-Ball Eclipse Multiball in crimson/solar-gold overdrive with 3 bright balls & shockwaves
     for (let i = 0; i < 280; i++) {
       world.step(dt, autopilotControls(world));
     }
+    world.state.cameraPreset = 'standard';
     world.state.ballNumber = 2;
     world.state.multiplier = 5;
-    world.state.comboCount = 4;
+    world.state.comboCount = 5;
     world.state.comboTimer = 7.4;
     world.state.rampShots = 9;
     world.state.solarBanksCleared = 2;
@@ -89,22 +94,26 @@ export function stageShot(shotName, world) {
       world.step(dt, { leftFlipper: true, rightFlipper: false, plungerHold: false, nudgeDir: 0 });
     }
     world.state.score = 784200;
+    world.state.popups = [];
     world.state.table.bumpers[0].flash = 0.95;
     world.state.table.bumpers[0].ring = 0.68;
-    world.state.table.bumpers[3].flash = 0.9;
-    world.state.table.bumpers[3].ring = 0.58;
-    world.addSparks(279, 152, '#ffb732', 18);
-    world.addSparks(462, 165, '#43d9e8', 14);
-    world.setBanner('ECLIPSE MULTIBALL! SUPER JACKPOT LIT', 3.6);
+    world.state.table.bumpers[3].flash = 0.92;
+    world.state.table.bumpers[3].ring = 0.56;
+    world.addSparks(279, 152, '#ffb732', 22);
+    world.addSparks(462, 165, '#43d9e8', 18);
+    world.addPopup('3-BALL ECLIPSE!', 279, 342, '#ffe38c', 0.45);
+    world.addPopup('+150,000 JACKPOT!', 425, 296, '#54e8ff', 0.72);
+    world.setBanner('ECLIPSE MULTIBALL!', 3.6);
     return { screen: SCREEN_PLAY, best: 1142800 };
   }
 
   if (shotName === 'gameover') {
-    // Cohesive finale at 1,142,800 (strictly > 784,200 > 348,500) after 3-ball arcade game concludes
+    // Cohesive high-score finale at 1,142,800 (strictly > 784,200 > 348,500)
     for (let i = 0; i < 620; i++) {
       if (world.state.gameOver) break;
       world.step(dt, autopilotControls(world));
     }
+    world.state.cameraPreset = 'standard';
     world.state.score = 1142800;
     world.state.rampShots = 14;
     world.state.maxCombo = 6;
@@ -126,17 +135,32 @@ export function stageShot(shotName, world) {
     }
     world.state.ballNumber = 3;
     world.state.score = 1142800;
+    world.state.popups = [];
     world.state.gameOver = true;
     world.state.balls = [];
     world.setBanner('NEW OBSERVATORY RECORD!', 4.0);
     return { screen: SCREEN_OVER, best: 1142800 };
   }
 
-  // Default 'attract': warmly lit start cabinet with gleaming ball ready in upper shooter lane view
-  for (let i = 0; i < 75; i++) {
-    world.step(dt, { leftFlipper: false, rightFlipper: false, plungerHold: i > 50, nudgeDir: 0 });
+  // 'attract': Dramatic angled 3D Action-Cam sweeping across right/terrace flippers, spinning spinner, Orrery & Eclipse backglass!
+  world.state.cameraPreset = 'actioncam';
+  world.state.table.rollovers[0].lit = true;
+  world.state.table.rollovers[2].lit = true;
+  world.state.table.inlaneLanes[1].lit = true;
+  world.state.table.inlaneLanes[2].lit = true;
+  world.state.spinnerMult = 8;
+  world.state.balls = [createBall(56, 210, -45, -560, false)];
+  for (let i = 0; i < 16; i++) {
+    world.step(dt, { leftFlipper: false, rightFlipper: true, plungerHold: false, nudgeDir: 0 });
   }
-  world.state.balls[0].y = TABLE.plungerRestY - 34;
-  world.state.plunger.pull = 0.35;
+  world.state.score = 0;
+  world.state.table.spinner.spinVel = 36;
+  world.state.table.spinner.flash = 0.9;
+  world.state.table.bumpers[0].flash = 0.65;
+  world.state.table.bumpers[2].flash = 0.85;
+  world.state.popups = [];
+  world.addSparks(48, 238, '#ffe38c', 14);
+  world.addPopup('SPINNER x8', 54, 218, '#ffe38c', 0.82);
+  world.setBanner('SPINNER FRENZY x8', 3.5);
   return { screen: SCREEN_TITLE, best: 1142800 };
 }

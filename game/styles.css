@@ -247,11 +247,11 @@ body {
 /* Pause & Game Over Cards */
 .center-card {
   position: fixed;
-  top: 50%;
+  top: 56%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 356px;
-  padding: 18px 22px;
+  width: 350px;
+  padding: 15px 20px;
   text-align: center;
   background: linear-gradient(180deg, rgba(13, 17, 27, 0.84) 0%, rgba(8, 11, 18, 0.88) 100%);
   border: 2px solid #eec774;
@@ -397,6 +397,29 @@ body {
 
 .hidden {
   display: none !important;
+}
+
+/* Projected 3D Floating Callout Pills */
+.callout-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.callout-pill {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 15, 24, 0.88);
+  border: 1.5px solid #ffd875;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.72), 0 0 14px rgba(255, 183, 50, 0.35);
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #ffe8a3;
 }
 
 .sr-only {

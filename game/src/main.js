@@ -46,7 +46,7 @@ if (shotName) {
   let frames = 0;
   function paintShot() {
     scene3d.render(world.state);
-    hud.update(world.state, staged.screen, staged.best, false);
+    hud.update(world.state, staged.screen, staged.best, false, scene3d.projectToScreen);
     frames += 1;
     if (frames < 3) {
       requestAnimationFrame(paintShot);
@@ -102,7 +102,7 @@ if (shotName) {
     }
 
     scene3d.render(world.state);
-    hud.update(world.state, screen, best, audio.isMuted());
+    hud.update(world.state, screen, best, audio.isMuted(), scene3d.projectToScreen);
   }
 
   // Bind input reference for live gameplay sampling

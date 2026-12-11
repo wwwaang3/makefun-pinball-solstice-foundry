@@ -25,8 +25,8 @@ function createMaterials() {
     chrome: new THREE.MeshStandardMaterial({
       color: 0xffffff,
       metalness: 1.0,
-      roughness: 0.04,
-      envMapIntensity: 2.05,
+      roughness: 0.025,
+      envMapIntensity: 2.3,
     }),
     rubberIvory: new THREE.MeshStandardMaterial({
       color: 0xfff3dc,
@@ -89,23 +89,23 @@ function buildSolarOrrery(mats) {
   const root = new THREE.Group();
   const cx = toWorldX(279);
   const cz = toWorldZ(210);
-  root.position.set(cx, 1.82, cz);
+  root.position.set(cx, 1.46, cz);
 
   // Curved brass gantry bridge anchoring Orrery cleanly to upper arch behind bumpers
   const gantryCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, -1.82, toWorldZ(24) - cz),
-    new THREE.Vector3(0, 0.35, toWorldZ(85) - cz),
-    new THREE.Vector3(0, 0.72, 0),
+    new THREE.Vector3(0, -1.46, toWorldZ(24) - cz),
+    new THREE.Vector3(0, 0.25, toWorldZ(85) - cz),
+    new THREE.Vector3(0, 0.56, 0),
     new THREE.Vector3(0, 0.0, 0),
   ]);
-  const gantryMesh = new THREE.Mesh(new THREE.TubeGeometry(gantryCurve, 28, 0.055, 10, false), mats.brassDark);
+  const gantryMesh = new THREE.Mesh(new THREE.TubeGeometry(gantryCurve, 28, 0.052, 10, false), mats.brassDark);
   gantryMesh.castShadow = true;
   root.add(gantryMesh);
 
   const rings = [];
-  const radii = [0.95, 0.76, 0.56];
+  const radii = [0.84, 0.67, 0.49];
   radii.forEach((rad, i) => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.036, 12, 48), i === 1 ? mats.copper : mats.brass);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.034, 12, 48), i === 1 ? mats.copper : mats.brass);
     ring.castShadow = true;
     root.add(ring);
     rings.push(ring);
@@ -118,17 +118,17 @@ function buildSolarOrrery(mats) {
     roughness: 0.18,
     metalness: 0.4,
   });
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.25, 24, 16), coreMat);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 16), coreMat);
   root.add(core);
 
   // Two orbiting planet satellites on outer & mid gimbal rings
-  const orb1 = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), mats.chrome);
-  orb1.position.set(0.95, 0, 0);
+  const orb1 = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 10), mats.chrome);
+  orb1.position.set(0.84, 0, 0);
   rings[0].add(orb1);
 
   const orb2Mat = new THREE.MeshStandardMaterial({ color: 0x5be3f2, emissive: 0x25b7cb, emissiveIntensity: 1.1 });
-  const orb2 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 10), orb2Mat);
-  orb2.position.set(0, 0.76, 0);
+  const orb2 = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 10), orb2Mat);
+  orb2.position.set(0, 0.67, 0);
   rings[1].add(orb2);
 
   return { root, rings, core, coreMat };
@@ -200,13 +200,27 @@ function buildBumpers(table, mats) {
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
     });
-    const wave = new THREE.Mesh(new THREE.RingGeometry(r * 0.92, r * 1.22, 28), waveMat);
+    const wave = new THREE.Mesh(new THREE.RingGeometry(r * 0.9, r * 1.32, 32), waveMat);
     wave.rotation.x = -Math.PI * 0.5;
-    wave.position.y = 0.025;
+    wave.position.y = 0.03;
     group.add(wave);
 
-    return { data: b, group, skirt, skirtMat, domeMat, jewelMat, wave, waveMat, baseHex };
+    const haloMat = new THREE.MeshBasicMaterial({
+      color: baseHex,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.45, 24), haloMat);
+    halo.rotation.x = -Math.PI * 0.5;
+    halo.position.y = 0.015;
+    group.add(halo);
+
+    return { data: b, group, skirt, skirtMat, domeMat, jewelMat, wave, waveMat, haloMat, baseHex };
   });
 }
 
@@ -462,13 +476,41 @@ function buildDropTargets(table, mats) {
 }
 
 function buildInteractiveExtras(table, mats) {
-  // Turbine Spinner suspended on axle across left orbit
+  // Sculpted Left Orbit Turbine Spinner with chrome goalpost frame, neon sign bridge, and spin blur disc
   const spGroup = new THREE.Group();
+  const spW = toWorldLen(table.spinner.x2 - table.spinner.x1);
   spGroup.position.set(toWorldX((table.spinner.x1 + table.spinner.x2) * 0.5), 0.36, toWorldZ(table.spinner.y));
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, toWorldLen(table.spinner.x2 - table.spinner.x1), 8), mats.chrome);
+  const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.6, 8), mats.chrome);
+  postL.position.set(-spW * 0.44, -0.06, 0);
+  const postR = postL.clone();
+  postR.position.set(spW * 0.44, -0.06, 0);
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, spW * 0.92, 8), mats.chrome);
   axle.rotation.z = Math.PI * 0.5;
-  const vane = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.24, 0.03), mats.brass);
-  spGroup.add(axle, vane);
+  const vane = new THREE.Group();
+  const bladeA = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.035), mats.brass);
+  const bladeB = new THREE.Mesh(
+    new THREE.BoxGeometry(0.72, 0.04, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0xffb732, emissive: 0xff8800, emissiveIntensity: 1.1 })
+  );
+  vane.add(bladeA, bladeB);
+
+  const blurMat = new THREE.MeshBasicMaterial({
+    color: 0xffc84d,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const blurDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.68, 16), blurMat);
+  blurDisc.rotation.z = Math.PI * 0.5;
+
+  const spTex = buildSignCanvas('SPINNER', '#ffb732', '#ffe38c');
+  const spSign = new THREE.Mesh(
+    new THREE.BoxGeometry(0.84, 0.18, 0.05),
+    new THREE.MeshStandardMaterial({ map: spTex, emissiveMap: spTex, emissive: 0xffffff, emissiveIntensity: 0.9 })
+  );
+  spSign.position.y = 0.3;
+  spGroup.add(postL, postR, axle, vane, blurDisc, spSign);
 
   // Magnetic Eclipse Lock glowing saucer ring
   const lockGroup = new THREE.Group();
@@ -506,7 +548,7 @@ function buildInteractiveExtras(table, mats) {
   knob.position.z = 1.35;
   plungerGroup.add(striker, springGroup, rod, knob);
 
-  return { spGroup, vane, lockGroup, lockHaloMat, plungerGroup, springGroup, striker };
+  return { spGroup, vane, blurMat, lockGroup, lockHaloMat, plungerGroup, springGroup, striker };
 }
 
 export function createToys3D(scene, table) {
@@ -540,33 +582,58 @@ export function createToys3D(scene, table) {
   const extras = buildInteractiveExtras(table, mats);
   root.add(extras.spGroup, extras.lockGroup, extras.plungerGroup);
 
-  // Mirror-chrome steel pinball pool (up to 4 balls) + comet trail spheres
+  // Mirror-chrome steel pinball pool (up to 4 balls) + rim halos + bright additive comet trails
   const ballPool = [];
-  const ballGeo = new THREE.SphereGeometry(WORLD3D.ballRadius * 1.12, 28, 20);
-  const trailGeo = new THREE.SphereGeometry(WORLD3D.ballRadius * 0.64, 10, 8);
+  const ballGeo = new THREE.SphereGeometry(WORLD3D.ballRadius * 1.24, 28, 20);
+  const haloBallGeo = new THREE.SphereGeometry(WORLD3D.ballRadius * 1.56, 16, 12);
+  const trailGeo = new THREE.SphereGeometry(WORLD3D.ballRadius * 0.88, 10, 8);
   for (let i = 0; i < 4; i++) {
     const mesh = new THREE.Mesh(ballGeo, mats.chrome);
     mesh.castShadow = true;
     mesh.visible = false;
     root.add(mesh);
+
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: 0xffd066,
+      transparent: true,
+      opacity: 0.22,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const aura = new THREE.Mesh(haloBallGeo, auraMat);
+    aura.visible = false;
+    root.add(aura);
+
     const trailMeshes = [];
-    for (let t = 0; t < 10; t++) {
+    for (let t = 0; t < 12; t++) {
       const tm = new THREE.Mesh(
         trailGeo,
-        new THREE.MeshBasicMaterial({ color: 0xffc857, transparent: true, opacity: 0 })
+        new THREE.MeshBasicMaterial({
+          color: 0xffc857,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
       );
       tm.visible = false;
       root.add(tm);
       trailMeshes.push(tm);
     }
-    ballPool.push({ mesh, trailMeshes });
+    ballPool.push({ mesh, aura, auraMat, trailMeshes });
   }
 
-  // Pooled 3D spark bursts
+  // Pooled 3D elongated spark shards
   const sparkPool = [];
-  const sparkGeo = new THREE.SphereGeometry(0.055, 6, 6);
+  const sparkGeo = new THREE.BoxGeometry(0.045, 0.045, 0.24);
   for (let i = 0; i < 64; i++) {
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffd066, transparent: true, opacity: 0 });
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xffd066,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
     const mesh = new THREE.Mesh(sparkGeo, mat);
     mesh.visible = false;
     root.add(mesh);
@@ -584,17 +651,18 @@ export function createToys3D(scene, table) {
     orrery.coreMat.emissiveIntensity = state.meltdownActive ? 3.2 : state.multiballActive ? 2.6 : 1.65 + 0.35 * Math.sin(t * 4);
     orrery.core.scale.setScalar(state.multiballActive ? 1.15 + 0.08 * Math.sin(t * 8) : 1.0);
 
-    // Pop bumpers reactive glowing dome & ground shockwave
+    // Pop bumpers reactive glowing dome, halo, & expanding ground shockwave
     for (const b of bumpers) {
       const f = b.data.flash;
       b.skirt.position.y = 0.06 - f * 0.035;
-      b.skirtMat.emissiveIntensity = 1.05 + f * 3.4;
-      b.domeMat.emissiveIntensity = 1.25 + f * 3.2;
-      b.jewelMat.emissiveIntensity = 1.8 + f * 2.8;
+      b.skirtMat.emissiveIntensity = 1.15 + f * 3.8;
+      b.domeMat.emissiveIntensity = 1.3 + f * 3.4;
+      b.jewelMat.emissiveIntensity = 2.0 + f * 3.0;
+      b.haloMat.opacity = 0.25 + f * 0.65;
       if (b.data.ring > 0.02) {
-        const sc = 1.0 + (1.0 - b.data.ring) * 1.55;
+        const sc = 1.0 + (1.0 - b.data.ring) * 2.15;
         b.wave.scale.setScalar(sc);
-        b.waveMat.opacity = b.data.ring * 0.92;
+        b.waveMat.opacity = b.data.ring * 0.95;
       } else {
         b.waveMat.opacity = 0;
       }
@@ -629,8 +697,9 @@ export function createToys3D(scene, table) {
       dt.mat.emissiveIntensity = dt.data.up ? 0.75 + dt.data.flash * 2.0 : 0.1;
     }
 
-    // Turbine spinner & Eclipse lock glow
+    // Turbine spinner rotor + speed-blur glow disc & Eclipse lock halo
     extras.vane.rotation.x = state.table.spinner.angle;
+    extras.blurMat.opacity = Math.min(0.68, state.table.spinner.spinVel * 0.026);
     extras.lockHaloMat.emissiveIntensity = state.multiballActive ? 2.5 : state.lockLit ? 1.4 + 0.6 * Math.sin(t * 5) : 0.4;
     extras.lockHaloMat.color.setHex(state.multiballActive ? 0xffb732 : 0x43d9e8);
     extras.lockHaloMat.emissive.setHex(state.multiballActive ? 0xffb732 : 0x43d9e8);
@@ -641,23 +710,28 @@ export function createToys3D(scene, table) {
     extras.springGroup.position.z = pullZ;
     extras.springGroup.scale.z = Math.max(0.32, 1.0 - state.plunger.pull * 0.65);
 
-    // Chrome balls & comet trails
+    // Chrome balls, additive glow rims & luminous comet trails
     for (let i = 0; i < ballPool.length; i++) {
       const slot = ballPool[i];
       const ball = state.balls[i];
       if (!ball) {
         slot.mesh.visible = false;
+        slot.aura.visible = false;
         slot.trailMeshes.forEach((tm) => {
           tm.visible = false;
         });
         continue;
       }
+      const bx = toWorldX(ball.x);
+      const by = WORLD3D.ballRadius + ball.zHeight * WORLD3D.rampMaxLift;
+      const bz = toWorldZ(ball.y);
       slot.mesh.visible = true;
-      slot.mesh.position.set(
-        toWorldX(ball.x),
-        WORLD3D.ballRadius + ball.zHeight * WORLD3D.rampMaxLift,
-        toWorldZ(ball.y)
-      );
+      slot.mesh.position.set(bx, by, bz);
+
+      slot.aura.visible = !ball.inShooter;
+      slot.aura.position.set(bx, by, bz);
+      slot.auraMat.color.setHex(ball.zLayer === 1 ? 0x43ebff : 0xffcb4d);
+      slot.auraMat.opacity = ball.zLayer === 1 ? 0.32 : 0.22;
 
       for (let ti = 0; ti < slot.trailMeshes.length; ti++) {
         const tm = slot.trailMeshes[ti];
@@ -669,13 +743,13 @@ export function createToys3D(scene, table) {
         const frac = 1 - ti / slot.trailMeshes.length;
         tm.visible = true;
         tm.position.set(toWorldX(pt.x), WORLD3D.ballRadius + (pt.z || 0) * WORLD3D.rampMaxLift, toWorldZ(pt.y));
-        tm.scale.setScalar(0.35 + 0.55 * frac);
-        tm.material.color.setHex(ball.zLayer === 1 ? 0x43d9e8 : 0xffbe4f);
-        tm.material.opacity = frac * (ball.zLayer === 1 ? 0.52 : 0.34);
+        tm.scale.setScalar(0.3 + 0.72 * frac);
+        tm.material.color.setHex(ball.zLayer === 1 ? 0x3ceeff : 0xffbd38);
+        tm.material.opacity = frac * (ball.zLayer === 1 ? 0.8 : 0.58);
       }
     }
 
-    // 3D Spark burst pool
+    // 3D elongated spark burst pool
     for (let i = 0; i < sparkPool.length; i++) {
       const sp = sparkPool[i];
       const data = state.sparks[i];
@@ -684,7 +758,8 @@ export function createToys3D(scene, table) {
         continue;
       }
       sp.mesh.visible = true;
-      sp.mesh.position.set(toWorldX(data.x), 0.25 + (data.life / data.maxLife) * 0.45, toWorldZ(data.y));
+      sp.mesh.position.set(toWorldX(data.x), 0.28 + (data.life / data.maxLife) * 0.5, toWorldZ(data.y));
+      sp.mesh.rotation.y = -Math.atan2(data.vy, data.vx) + Math.PI * 0.5;
       sp.mat.color.set(data.color);
       sp.mat.opacity = Math.max(0, data.life / data.maxLife);
     }
